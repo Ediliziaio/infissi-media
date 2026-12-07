@@ -1,16 +1,17 @@
 /* Infissi Media — calcolatore detrazione serramenti + trasmittanza per zona climatica.
-   Zero dipendenze. I valori Uw sono indicativi: vanno verificati sul decreto vigente. */
+   Zero dipendenze. Valori Uw del D.M. 6 agosto 2020, Allegato E (lavori dal 6/10/2020). */
 (function () {
   'use strict';
   var ZONE = {
     A: { uw: 2.60, citta: 'Lampedusa, Porto Empedocle, Linosa' },
-    B: { uw: 2.20, citta: 'Catania, Agrigento, Reggio Calabria, Palermo, Messina' },
-    C: { uw: 1.80, citta: 'Roma, Napoli, Bari, Cagliari, Taranto' },
-    D: { uw: 1.40, citta: 'Firenze, Genova, Perugia, Ancona, Pescara' },
-    E: { uw: 1.00, citta: 'Milano, Torino, Bologna, Venezia, Verona' },
+    B: { uw: 2.60, citta: 'Catania, Agrigento, Reggio Calabria, Palermo, Messina' },
+    C: { uw: 1.75, citta: 'Roma, Napoli, Bari, Cagliari, Taranto' },
+    D: { uw: 1.67, citta: 'Firenze, Genova, Perugia, Ancona, Pescara' },
+    E: { uw: 1.30, citta: 'Milano, Torino, Bologna, Venezia, Verona' },
     F: { uw: 1.00, citta: 'Trento, Belluno, Aosta, Cuneo' }
   };
-  var MASSIMALE = 60000, ALIQUOTA = 0.5, RATE = 10;
+  var DETRAZIONE_MAX = 60000, ALIQUOTA = 0.5, RATE = 10;
+  var MASSIMALE = DETRAZIONE_MAX / ALIQUOTA; // spesa oltre la quale la detrazione non cresce
 
   function eur(n) {
     return n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: true });
@@ -30,16 +31,16 @@
     var eccedenza = raw > MASSIMALE ? raw - MASSIMALE : 0;
     var html =
       '<table class="calc-table"><caption>Esito del calcolo sulla spesa di ' + eur(raw) + '</caption><tbody>' +
-      '<tr><th scope="row">Spesa ammessa (massimale ' + eur(MASSIMALE) + ')</th><td>' + eur(ammessa) + '</td></tr>' +
+      '<tr><th scope="row">Spesa che genera detrazione (fino a ' + eur(MASSIMALE) + ')</th><td>' + eur(ammessa) + '</td></tr>' +
       '<tr><th scope="row">Detrazione totale (50%)</th><td><strong>' + eur(detrazione) + '</strong></td></tr>' +
       '<tr><th scope="row">Rata annua per ' + RATE + ' anni</th><td>' + eur(rata) + '</td></tr>' +
       '<tr><th scope="row">Spesa oltre il massimale (non detraibile)</th><td>' + eur(eccedenza) + '</td></tr>' +
       '</tbody></table>';
     if (eccedenza > 0) {
       html += '<p class="calc-note">La spesa supera il massimale di ' + eur(MASSIMALE) +
-        ' per unità immobiliare: l’eccedenza di ' + eur(eccedenza) + ' non genera detrazione.</p>';
+        ' per unità immobiliare (detrazione massima ' + eur(DETRAZIONE_MAX) + '): l’eccedenza di ' + eur(eccedenza) + ' non genera detrazione.</p>';
     }
-    html += '<p class="calc-note">Per fruire della detrazione servono il pagamento con bonifico parlante e ' +
+    html += '<p class="calc-note">Calcolo con il 50% dell’abitazione principale: sulle altre unità l’aliquota è il 36%. Per fruire della detrazione servono il pagamento con bonifico parlante e ' +
       'la trasmissione della pratica ENEA entro 90 giorni dalla fine dei lavori.</p>';
     out.innerHTML = html;
   }
@@ -54,7 +55,7 @@
       d.uw.toLocaleString('it-IT', { minimumFractionDigits: 2 }) + ' W/m²K</strong></td></tr>' +
       '<tr><th scope="row">Comuni di esempio</th><td>' + d.citta + '</td></tr>' +
       '</tbody></table>' +
-      '<p class="calc-note">Valore indicativo da verificare sul decreto requisiti minimi vigente. ' +
+      '<p class="calc-note">Limite per la detrazione secondo il D.M. 6 agosto 2020, Allegato E: verificarlo sul testo vigente. ' +
       'Conta la trasmittanza della <strong>finestra completa</strong> (telaio + vetro) secondo UNI EN 14351-1, non quella del solo vetro.</p>';
   }
 
