@@ -247,7 +247,7 @@ def cat_page(filename, doc_title, meta_desc, h1, intro, sections, active, adid):
 <header class="masthead">
   <div class="container">
     <a href="index.html" title="Infissi Media — Home">
-      <img src="assets/logo.png" alt="Infissi Media — magazine su serramenti, infissi ed edilizia" width="1886" height="379">
+      <img src="assets/logo.png" alt="Infissi Media — serramenti per il serramentista" width="1886" height="379">
     </a>
   </div>
 </header>
