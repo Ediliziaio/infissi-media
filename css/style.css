@@ -478,3 +478,16 @@ footer{background:var(--ink);color:#aeb9c2;margin-top:50px}
 .ad-mobile-sticky.ad-filled img{width:150px;max-width:46%;height:auto;border-radius:0}
 .ad-mobile-cta{background:#f57b08;color:#172b45;border-radius:4px;padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:0;text-transform:none}
 @media(max-width:760px){.ad-mobile-sticky.ad-filled{min-height:50px}}
+
+/* Pulsante «Aggiungi ai preferiti su Google» (pagine articolo) */
+.gpref-wrap{margin:12px 0 20px}
+.gpref{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:12px;
+  background:#fff;color:#1f2937;font-weight:500;font-size:15px;line-height:1.2;text-decoration:none;
+  border:2px solid transparent;
+  background-image:linear-gradient(#fff,#fff),linear-gradient(90deg,#FBBC05,#34A853,#4285F4,#EA4335);
+  background-origin:border-box;background-clip:padding-box,border-box;
+  box-shadow:0 1px 3px rgba(0,0,0,.08);transition:box-shadow .15s;max-width:100%;box-sizing:border-box}
+.gpref:hover{box-shadow:0 3px 10px rgba(0,0,0,.14);color:#1f2937;text-decoration:none}
+.gpref:focus-visible{outline:2px solid #4285F4;outline-offset:2px}
+.gpref svg{flex:none}
+.gpref span{min-width:0}
