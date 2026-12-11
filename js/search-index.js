@@ -1,5 +1,12 @@
 window.IM_INDEX = [{"t": "Sostituzione infissi: i documenti da chiedere prima dell’acconto", "u": "articoli/sostituzione-infissi-documenti-prima-acconto.html", "c": "Guide e approfondimenti", "d": "Preventivo, prestazioni della finestra e pratica ENEA: una cartella semplice per sostituire gli infissi senza perdere i documenti importanti.", "date": "22 Ottobre 2026"}, {"t": "Renova Solution: finestre e serramenti per la casa", "u": "articoli/renova-solution-scegliere-le-nuove-finestre-partendo-dai-vani.html", "c": "Guide e approfondimenti", "d": "Contenuto sponsorizzato · Renova Solution. Renova Solution fornisce e installa finestre in PVC, alluminio e legno-alluminio in Veneto e Friuli Venezia Giulia. Prodotti, rilievo e posa.", "date": "22 Ottobre 2026"}, {"t": "Innovasol: climatizzazione in Sicilia per chi rinnova casa", "u": "articoli/nuove-finestre-e-climatizzazione-il-confronto-da-aprire-con-innovasol.html", "c": "News", "d": "Contenuto sponsorizzato · Innovasol. Innovasol progetta e installa impianti di climatizzazione in Sicilia. Come coordinare comfort, disposizione delle stanze e sostituzione degli infissi.", "date": "22 Ottobre 2026"}, {"t": "Green Energy Group: regolazione del riscaldamento e comfort in casa", "u": "articoli/green-energy-group-la-domotica-comincia-dalle-abitudini-di-casa.html", "c": "News", "d": "Contenuto sponsorizzato · Green Energy Group. Green Energy Group propone termoregolazione e controlli per radiatori. Soluzioni per gestire temperature e orari del riscaldamento nei diversi ambienti.", "date": "22 Ottobre 2026"},
  {
+  "t": "Ecobonus 2027: il tetto unico di 96.000 euro e cosa cambia per chi vende gli infissi",
+  "u": "articoli/ecobonus-2027-tetto-unico-96000-infissi.html",
+  "c": "Bonus & Normativa",
+  "d": "Il disegno di legge di Bilancio 2027 mette infissi, cappotto e schermature in un tetto di spesa di 96.000 euro. Aliquote 50% e 36%: non è ancora legge.",
+  "date": "11 Dicembre 2026"
+ },
+ {
   "t": "Serramento che non tiene: di chi è la responsabilità",
   "u": "articoli/responsabilita-posa-serramenti.html",
   "c": "Bonus & Normativa",
