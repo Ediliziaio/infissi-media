@@ -1,0 +1,40 @@
+/* Modulo «Diventa autore»: regole chiuse in .ma, il resto lo dà il sito. */
+.ma { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin: 20px 0 8px; padding: 24px; background: #fff; border: 1px solid #d9dce1; border-radius: 6px; color: #1f2329; scroll-margin-top: 140px; }
+.ma *, .ma *::before { box-sizing: border-box; }
+.ma .ma-campo { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; margin: 0; }
+.ma .ma-largo { grid-column: 1 / -1; }
+.ma .ma-campo label { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; line-height: 1.35; color: #1f2329; }
+.ma .ma-campo label span { font-weight: 400; color: #5b626d; }
+.ma .ma-campo input, .ma .ma-campo select, .ma .ma-campo textarea { display: block; width: 100%; min-height: 46px; margin: 0; padding: 10px 12px; font: inherit; font-size: 16px; line-height: 1.45; color: #1f2329; background-color: #fff; border: 1px solid #868e9b; border-radius: 4px; box-shadow: none; }
+.ma .ma-campo textarea { resize: vertical; }
+.ma .ma-campo ::placeholder { color: #69707c; opacity: 1; }
+.ma .ma-campo input:focus-visible, .ma .ma-campo select:focus-visible, .ma .ma-campo textarea:focus-visible, .ma button:focus-visible, .ma .ma-spunta input:focus-visible { outline: 3px solid var(--ma-colore); outline-offset: 2px; }
+.ma .ma-spunta { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 15px; font-weight: 400; line-height: 1.5; color: #1f2329; cursor: pointer; }
+.ma .ma-spunta input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--ma-colore); }
+.ma .ma-spunta a { color: inherit; text-decoration: underline; }
+.ma button { min-height: 50px; margin: 0; padding: 12px 24px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--ma-colore); border: 0; border-radius: 4px; cursor: pointer; justify-self: start; }
+.ma button:hover { filter: brightness(1.15); }
+.ma button:disabled { opacity: .65; cursor: default; }
+.ma .ma-errore { margin: 0; font-size: 15px; font-weight: 600; color: #a3161a; }
+.ma .ma-trappola { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ma.ma-ok { display: block; border-left: 4px solid var(--ma-colore); }
+.ma.ma-ok strong, .ma.ma-ok span { display: block; }
+.ma.ma-ok strong { margin-bottom: 4px; font-size: 18px; }
+/* La conferma e l'errore restano nascosti finché non servono. */
+.ma[hidden], .ma [hidden] { display: none !important; }
+@media (max-width: 600px) { .ma { grid-template-columns: 1fr; padding: 18px 16px; } .ma button { width: 100%; } }
+
+/* Testi della pagina */
+.da { font-size: 17px; line-height: 1.65; color: #2b3038; }
+.da p { margin: 0 0 14px; font-size: inherit; line-height: inherit; max-width: 70ch; }
+.da .da-intro { font-size: 19px; line-height: 1.55; }
+.da h2 { margin: 36px 0 12px; font-size: 25px; line-height: 1.25; color: #1f2329; text-wrap: balance; }
+.da ul, .da ol { margin: 0 0 14px; padding: 0 0 0 22px; }
+.da ul { list-style: disc; }
+.da ol { list-style: decimal; }
+.da li { margin: 0 0 7px; padding: 0 0 0 4px; font-size: inherit; line-height: 1.55; }
+.da li::before { content: none !important; }
+.da li::marker { color: var(--ma-colore); font-weight: 700; }
+.da .da-salta { display: inline-block; margin: 4px 0 0; font-weight: 700; color: var(--ma-colore); text-decoration: underline; text-underline-offset: 3px; }
+.da .da-nota { font-size: 15px; color: #565d68; }
+@media (max-width: 600px) { .da { font-size: 16px; } .da .da-intro { font-size: 18px; } .da h2 { font-size: 22px; margin-top: 30px; } }
