@@ -1,5 +1,12 @@
 window.IM_INDEX = [
  {
+  "t": "D.Lgs. 211/2026 e CAM Edilizia: chi risponde di un serramento difettoso e quali carte servono in cantiere",
+  "u": "articoli/dlgs-211-2026-cam-edilizia-serramenti.html",
+  "c": "Bonus & Normativa",
+  "d": "Dal 9 dicembre 2026 il D.Lgs. 211/2026 si applica ai serramenti immessi sul mercato. CAM Edilizia: posa UNI 11673-1, riciclato e vetrate da controllare.",
+  "date": "18 Dicembre 2026"
+ },
+ {
   "t": "Serramenti e facciate 2026-2027: la stima UNICMI a 8,7 miliardi e l’alluminio al 38%",
   "u": "articoli/mercato-serramenti-facciate-2026-2027-unicmi.html",
   "c": "Mercato & Fiere",
