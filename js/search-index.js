@@ -1,5 +1,12 @@
 window.IM_INDEX = [
  {
+  "t": "UNI 7697:2026 e UNI EN 13126-12:2026: vetrate di sicurezza, ferramenta reversibile e controlli di cantiere",
+  "u": "articoli/uni-7697-2026-uni-en-13126-12-ferramenta.html",
+  "c": "Bonus & Normativa",
+  "d": "UNI 7697:2026 dal 12 novembre e UNI EN 13126-12 dal 5 febbraio: vetro di sicurezza, certificati e ferramenta reversibile da verificare in cantiere.",
+  "date": "19 Dicembre 2026"
+ },
+ {
   "t": "CPR 2024/3110 e passaporto digitale: la roadmap 2026-2027 per serramenti e facciate continue",
   "u": "articoli/cpr-2024-3110-passaporto-digitale-serramenti.html",
   "c": "Bonus & Normativa",
