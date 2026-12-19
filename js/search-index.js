@@ -1,5 +1,12 @@
 window.IM_INDEX = [
  {
+  "t": "CPR 2024/3110 e passaporto digitale: la roadmap 2026-2027 per serramenti e facciate continue",
+  "u": "articoli/cpr-2024-3110-passaporto-digitale-serramenti.html",
+  "c": "Bonus & Normativa",
+  "d": "Dal CPR 305/2011 al regolamento UE 2024/3110: DoPC, marcatura CE, dati ambientali e posa UNI 11673 per serramenti e facciate. Roadmap 2026-2027.",
+  "date": "19 Dicembre 2026"
+ },
+ {
   "t": "D.Lgs. 211/2026 e CAM Edilizia: chi risponde di un serramento difettoso e quali carte servono in cantiere",
   "u": "articoli/dlgs-211-2026-cam-edilizia-serramenti.html",
   "c": "Bonus & Normativa",
