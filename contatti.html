@@ -94,20 +94,108 @@
     </table>
 
     <h2>Modulo di contatto</h2>
-    <form action="#" method="post" data-eic="contatto" style="display:grid;gap:14px;max-width:560px">
-      <label style="font-size:14px;font-weight:600">Nome e cognome
-        <input type="text" name="nome" required style="width:100%;padding:11px 12px;border:1px solid var(--rule);border-radius:6px;margin-top:6px;font-size:15px"></label>
-      <label style="font-size:14px;font-weight:600">Email
-        <input type="email" name="email" required style="width:100%;padding:11px 12px;border:1px solid var(--rule);border-radius:6px;margin-top:6px;font-size:15px"></label>
-      <label style="font-size:14px;font-weight:600">Messaggio
-        <textarea name="messaggio" rows="6" required style="width:100%;padding:11px 12px;border:1px solid var(--rule);border-radius:6px;margin-top:6px;font-size:15px;font-family:var(--sans)"></textarea></label>
-      <label style="font-size:13px;display:flex;gap:8px;align-items:flex-start">
-        <input type="checkbox" required style="margin-top:3px">
-        <span>Ho letto la <a href="privacy-policy.html">Privacy Policy</a> e acconsento al trattamento dei dati per essere ricontattato.</span></label>
-      <button type="submit" style="background:var(--accent-dark);color:#fff;border:0;border-radius:8px;padding:13px;font-weight:700;font-size:14px;cursor:pointer">Invia il messaggio</button>
-      <p role="status" data-eic-ok hidden style="margin:0;font-size:14px;font-weight:600;color:var(--accent-dark)">Messaggio ricevuto, grazie! Ti rispondiamo a breve.</p>
-      <p role="alert" data-eic-errore hidden style="margin:0;font-size:14px;font-weight:600;color:#b3261e">Invio non riuscito. Riprova tra poco oppure scrivici a <a href="mailto:redazione@infissimedia.it">redazione@infissimedia.it</a>.</p>
-    </form>
+    <div class="richiesta-testata"><style>
+.richiesta-testata{max-width:680px;margin:20px auto;color:#17283a;font:16px/1.5 system-ui,sans-serif}
+.richiesta-testata form{display:grid;gap:16px;border:1px solid #d5dce2;border-top:4px solid #163a51;border-radius:8px;padding:clamp(14px,3vw,26px);background:white;min-width:0}
+.richiesta-testata fieldset{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;padding:0;border:0;margin:0}
+.richiesta-testata label{display:block;font:600 15px/1.45 system-ui,sans-serif;color:#17283a;min-width:0}
+.richiesta-testata :is(input:not([type=checkbox]),textarea,select){display:block;font:400 16px/1.45 system-ui,sans-serif;border:1px solid #8797a6;border-radius:5px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:10px;background:white;color:#17283a;margin-top:5px}
+.richiesta-testata :focus-visible{outline:3px solid #163a51;outline-offset:2px}
+.richiesta-testata button[type=submit],.richiesta-testata a.autore{background:#163a51;color:white;padding:13px 18px;font-weight:650;border-radius:5px;cursor:pointer;text-align:center;border:0}
+.richiesta-testata a,.richiesta-testata button[type=button]{color:#163a51;text-decoration:underline;cursor:pointer;font:inherit}
+.richiesta-testata button[type=button]{background:none;border:0;padding:0}
+.richiesta-testata small{display:block;font:400 14px/1.5 system-ui,sans-serif}
+.richiesta-testata [role=alert]{color:#a41616}
+.richiesta-testata [role=status]{background:#e8f6ec;padding:20px}
+.richiesta-testata [hidden]{display:none!important}
+</style><form method="post" aria-label="Scrivi alla testata"><label>Perché ci scrivi? *<select name="motivo" required=""><option value="" disabled="" selected="">Scegli il motivo</option><option value="articolo">Proporre un articolo</option><option value="autore">Candidarmi come autore o giornalista</option><option value="notizia">Segnalare una notizia o inviare un comunicato</option><option value="rettifica">Segnalare un errore</option><option value="pubblicita">Pubblicità o articolo sponsorizzato</option><option value="partnership">Proporre una partnership</option><option value="altro">Altra richiesta</option></select></label><a hidden="" data-per="autore" class="autore" href="diventa-autore.html">Vai a Diventa autore →</a><fieldset hidden="" disabled=""><small data-per="articolo" hidden="">La redazione valuterà la proposta. La pubblicazione non è garantita. Vuoi promuovere un prodotto? <button type="button">Scegli pubblicità</button></small><label data-per="rettifica" hidden="">Titolo o link dell’articolo *<input name="articolo" required="" maxLength="500"/></label><label>Messaggio *<small data-domanda=""></small><textarea name="messaggio" rows="5" required="" maxLength="5000"></textarea></label><label data-per="notizia articolo rettifica pubblicita partnership" hidden="">Link a materiali o sito (facoltativo)<input name="link" type="url" maxLength="1000" placeholder="https://…"/></label><label>Nome e cognome *<input name="nome" autoComplete="name" required="" maxLength="120"/></label><label data-per="pubblicita partnership notizia" hidden="">Azienda o ente (facoltativo)<input name="azienda" autoComplete="organization" maxLength="160"/></label><label>Email *<input name="email" type="email" autoComplete="email" required="" maxLength="200"/></label><label>Come preferisci ricevere risposta?<select name="risposta"><option>Email</option><option>Telefono</option></select></label><label><span data-tel="">Telefono (facoltativo)</span><input name="telefono" type="tel" autoComplete="tel" maxLength="30" pattern=".*[0-9].*"/></label><input hidden="" tabindex="-1" autoComplete="off" name="sito_web" aria-hidden="true"/><label><input type="checkbox" name="privacy" required="" value="si"/> Ho letto l’<a href="privacy-policy.html" target="_blank" rel="noopener">informativa privacy</a> e acconsento al trattamento dei dati per ricevere risposta. *</label><small>* Campi obbligatori</small><div role="alert" hidden=""></div><button type="submit">Invia richiesta</button></fieldset></form><div role="status" hidden="" tabindex="-1">Grazie, Infissi Media ha ricevuto la tua richiesta.</div></div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+(() => {
+  const inviaLead = (_id, dati) => window.EicLead.invia(dati);
+  const motivi = [
+    ["articolo", "Proporre un articolo", "Quale tema vuoi approfondire e perch\xE9 interessa ai lettori?", "Redazione"],
+    ["autore", "Candidarmi come autore o giornalista", "", "Candidature"],
+    ["notizia", "Segnalare una notizia o inviare un comunicato", "Che cosa \xE8 successo, dove e quando?", "Redazione"],
+    ["rettifica", "Segnalare un errore", "Quale passaggio va corretto e perch\xE9?", "Redazione"],
+    ["pubblicita", "Pubblicit\xE0 o articolo sponsorizzato", "Che cosa vuoi promuovere e in quale periodo?", "Commerciale"],
+    ["partnership", "Proporre una partnership", "Che iniziativa hai in mente e con quale organizzazione?", "Partnership"],
+    ["altro", "Altra richiesta", "Come possiamo aiutarti?", "Informazioni"]
+  ];
+  function collega(form) {
+    const motivo = form.elements.namedItem("motivo");
+    const telefono = form.elements.namedItem("telefono");
+    const risposta = form.elements.namedItem("risposta");
+    const pulsante = form.querySelector("button[type=submit]");
+    const errore = form.querySelector("[role=alert]");
+    const campi = form.querySelector("fieldset");
+    const richiesta = new URLSearchParams(location.search).get("motivo");
+    if (motivi.some((m) => m[0] === richiesta)) motivo.value = richiesta;
+    function aggiorna() {
+      const codice = motivo.value;
+      const attivo = !!codice && codice !== "autore";
+      campi.hidden = campi.disabled = !attivo;
+      form.querySelectorAll("[data-per]").forEach((el) => {
+        el.hidden = !el.dataset.per.split(" ").includes(codice);
+        const input = el.querySelector("input");
+        if (input) input.disabled = el.hidden;
+      });
+      form.querySelector("[data-domanda]").textContent = motivi.find((m) => m[0] === codice)?.[2] || "";
+      telefono.required = risposta.value === "Telefono";
+      form.querySelector("[data-tel]").textContent = telefono.required ? "Telefono *" : "Telefono (facoltativo)";
+      errore.hidden = true;
+    }
+    function promuovi() {
+      motivo.value = "pubblicita";
+      aggiorna();
+      motivo.focus();
+    }
+    const promo = form.querySelector("button[type=button]");
+    async function invia(e) {
+      e.preventDefault();
+      if (campi.disabled || pulsante.disabled) return;
+      const dati = {};
+      new FormData(form).forEach((v, k) => {
+        if (String(v).trim()) dati[k] = String(v).trim();
+      });
+      const tipo = motivi.find((m) => m[0] === motivo.value);
+      if (!tipo || dati.sito_web) return;
+      errore.hidden = true;
+      if (!dati.nome || !dati.messaggio || motivo.value === "rettifica" && !dati.articolo || dati.telefono && !/^[+() .0-9-]+$/.test(dati.telefono) || dati.telefono && dati.telefono.replace(/\D/g, "").length < 6 || dati.link && !/^https?:\/\//i.test(dati.link)) {
+        errore.textContent = "Controlla i campi obbligatori, il numero di telefono e gli eventuali link (http o https).";
+        errore.hidden = false;
+        return;
+      }
+      pulsante.disabled = motivo.disabled = campi.disabled = true;
+      pulsante.textContent = "Invio in corso\u2026";
+      try {
+        await inviaLead("d25baeb7-902d-4172-8355-5c16c26b051d", { ...dati, tipo: "contatto", testata: "Infissi Media", reparto: tipo[3], pagina: location.origin + location.pathname });
+        form.hidden = true;
+        const ok = form.nextElementSibling;
+        ok.hidden = false;
+        ok.focus();
+      } catch {
+        pulsante.disabled = motivo.disabled = campi.disabled = false;
+        pulsante.textContent = "Invia richiesta";
+        errore.textContent = "Invio non riuscito. I dati sono rimasti nel modulo. Riprova tra poco.";
+        errore.hidden = false;
+      }
+    }
+    aggiorna();
+    form.addEventListener("change", aggiorna);
+    promo.addEventListener("click", promuovi);
+    form.addEventListener("submit", invia);
+    return () => {
+      form.removeEventListener("change", aggiorna);
+      promo.removeEventListener("click", promuovi);
+      form.removeEventListener("submit", invia);
+    };
+  }
+  collega(document.querySelector(".richiesta-testata form"));
+})();
+});
+</script>
+
   </div>
 </main>
 
