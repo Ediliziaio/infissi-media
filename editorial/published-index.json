@@ -1,5 +1,21 @@
 [
   {
+    "title": "Ferramenta per finestre: quando il cambio di mano richiede un codice diverso",
+    "description": "Per serramentisti: confronta i codici destra e sinistra, riconosci gli articoli comuni alle due direzioni e calcola le quantità quando cambia mano.",
+    "path": "/articoli/ferramenta-finestra-destra-sinistra-codice.html",
+    "section": "native",
+    "slug": "ferramenta-finestra-destra-sinistra-codice",
+    "publishedAt": "2026-12-22T11:00:00+01:00",
+    "image": "/editorial-assets/ferramenta-finestra-destra-sinistra-codice.webp",
+    "sponsor": null,
+    "sourceURLs": [
+      "https://shop.siegenia.com/siegenia/it/Pi%C3%A8ces-de-rechange/Ferrures-de-fen%C3%AAtres-oscillo-battantes/Fen%C3%AAtres-PVC/FAVORIT/G%C3%A2ches/GACHE-PIVOT-DTE-EX-1660-TA-C250/p/TRKV0081-100070",
+      "https://shop.siegenia.com/siegenia/it/Pezzi-di-ricambio/Ferramenta-per-finestre-ad-anta-ribalta/Finestre-in-PVC/FAVORIT/Riscontri/RISCONTRO-DK-VERTICALE-SX-A1660-TS-K250/p/TRKV0082-100070",
+      "https://shop.siegenia.com/siegenia/it/Pezzi-di-ricambio/Ferramenta-per-finestre-ad-anta-ribalta/Finestre-in-PVC/TITAN/Riscontri/RISCONTRO-S-56-A0608-TS-K500/p/TRSM0050-100080"
+    ],
+    "category": "news"
+  },
+  {
     "title": "Sollevatore anta e salva falsa manovra: come verificare il riscontro",
     "description": "Per serramentisti: verifica la coppia lato anta e lato telaio, distingui riscontro dedicato e integrato e libera solo le varianti documentate.",
     "path": "/articoli/sollevatore-anta-falsa-manovra-riscontro.html",
