@@ -133,6 +133,8 @@ const capo = (id, titolo, conto, altro = '') => `<div class="section-head"><h2${
 
 /* ---------- Testata, menu, piè di pagina: uguali ovunque ---------- */
 function cornice(file, html) {
+  // L'icona era il nome intero, illeggibile nella scheda del browser: ora è il solo segno. E la barra del telefono ha il colore della testata.
+  html = html.replace(/(<link\b(?=[^>]*rel="icon")[^>]*?)\s+type="image\/png"/, '$1').replace(/(<link\b(?=[^>]*rel="icon")[^>]*href=")[^"]*"/, '$1/assets/favicon.svg"').replace(/(<meta\b(?=[^>]*name="theme-color")[^>]*content=")[^"]*"/, '$1#ffffff"');
   const casa = file === 'index.html';
   const nav = html.match(/<nav\b[^>]*class="mainnav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
   if (!nav) return html;
