@@ -361,6 +361,8 @@ const tieni = (pagina, re) => pagina.match(re)?.[0] ?? '';
 const insieme = (...liste) => [...new Set(liste.flat())].map((x) => articoli.get(x)).filter(Boolean).sort((a, b) => (a.quando < b.quando ? 1 : -1));
 const slugIn = (h = '') => [...h.matchAll(/articoli\/([\w-]+)\.html/g)].map((m) => m[1]);
 
+// Anche nell'indice di soli titoli un contenuto sponsorizzato si dichiara.
+const conSponsor = (h) => h.replace(/(<a href="\/articoli\/([\w-]+)\.html">[^<]*<\/a>)(<\/li>)/g, (t, a, slug, fine) => (articoli.get(slug)?.sponsor ? `${a} <span class="sponsor">Contenuto sponsorizzato</span>${fine}` : t));
 function news(html) {
   const p = originali['news.html'];
   const s = (a) => schede['news.html'].get(a.slug) ?? schede['index.html'].get(a.slug) ?? {};
@@ -389,7 +391,7 @@ ${capo('h-aziende', 'Dalle aziende', 'Contenuti sponsorizzati')}
 ${aziende.map((a) => scheda(a, s(a), { classe: 'verticale' })).join('\n')}
 </div>
 </section>` : ''}
-${archivio.replace('class="section"', 'class="section archivio"').replace(/<\/h2><\/div>/, `</h2><span class="conto">${articoliN(new Set(slugIn(archivio)).size)}</span></div>`)}
+${conSponsor(archivio).replace('class="section"', 'class="section archivio"').replace(/<\/h2><\/div>/, `</h2><span class="conto">${articoliN(new Set(slugIn(archivio)).size)}</span></div>`)}
 </main>`);
 }
 
