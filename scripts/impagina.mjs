@@ -7,7 +7,9 @@
 // articoli, moduli, script di misurazione e consenso.
 //
 // Copertine con il titolo dentro la foto: vanno elencate in
-// editorial/copertine-con-titolo.json e negli elenchi l'articolo esce senza foto.
+// editorial/copertine-con-titolo.json. Se la copertina ha una parte di foto pulita,
+// il suo ritaglio (editorial-assets/ritagli, elenco «ritagli» nello stesso file) la
+// sostituisce negli elenchi e in testa all'articolo; altrimenti l'articolo esce senza foto.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,13 +19,20 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, 'dist');
 const leggi = (f) => readFileSync(join(dist, f), 'utf8');
 const scrivi = (f, t) => writeFileSync(join(dist, f), t);
-const conTitolo = new Set(JSON.parse(readFileSync(join(root, 'editorial/copertine-con-titolo.json'), 'utf8')).copertine);
+const copertine = JSON.parse(readFileSync(join(root, 'editorial/copertine-con-titolo.json'), 'utf8'));
+const conTitolo = new Set(copertine.copertine);
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 
 const testo = (h = '') => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const attr = (tag, nome) => tag?.match(new RegExp(`\\s${nome}="([^"]*)"`))?.[1];
 const uno = (t, re) => t.match(re)?.[1];
 const impronta = (f) => createHash('sha256').update(readFileSync(join(dist, f))).digest('hex').slice(0, 10);
+
+function fotoDi(slug, src, tag) {
+  const ritaglio = copertine.ritagli?.[slug];
+  if (ritaglio) return { src: ritaglio[0], alt: attr(tag, 'alt') ?? '', w: ritaglio[1], h: ritaglio[2], alta: ritaglio[2] >= 450 };
+  return src && !conTitolo.has(slug) ? { src, alt: attr(tag, 'alt') ?? '', w: attr(tag, 'width') ?? 1200, h: attr(tag, 'height') ?? 630, alta: true } : null;
+}
 
 /* ---------- Articoli: tutto ciò che serve agli elenchi viene dalle pagine ---------- */
 function leggiArticoli() {
@@ -50,7 +59,7 @@ function leggiArticoli() {
       sezione: (uno(h, /"articleSection"\s*:\s*"([^"]+)"/) ?? 'News').replace(/&(?!amp;)/g, '&amp;'),
       occhiello: occhiello.split(' · ').pop() || '',
       sponsor: /sponsorizzato/i.test(nota) ? nota.split(' · ').pop() : '',
-      foto: src && !conTitolo.has(slug) ? { src, alt: attr(foto, 'alt') ?? '', w: attr(foto, 'width') ?? 1200, h: attr(foto, 'height') ?? 630 } : null,
+      foto: fotoDi(slug, src, foto),
     });
   }
   return elenco;
@@ -131,6 +140,20 @@ const annuncio = (pagina, id) => pagina.match(new RegExp(`<div\\b[^>]*\\bid="${i
 const articoliN = (n) => `${n} ${n === 1 ? 'articolo' : 'articoli'}`;
 const capo = (id, titolo, conto, altro = '') => `<div class="section-head"><h2${id ? ` id="${id}"` : ''}>${titolo}</h2>${conto ? `<span class="conto">${conto}</span>` : ''}${altro}</div>`;
 
+/* L'apertura: titolo a sinistra e foto a destra su fondo antracite. Vale per la prima pagina e per le sezioni. */
+const apertura = (a, s = {}, { sotto = '', h = 'h2' } = {}) => {
+  const href = s.href ?? `/articoli/${a.slug}.html`;
+  return `<div class="tavola${a.foto ? '' : ' senza-foto'}">
+<article class="tavola-pezzo">
+<div class="tavola-testo">
+${riga(a)}
+<${h}><a href="${href}">${s.titolo ?? a.titolo}</a></${h}>
+<p class="excerpt">${s.testo ?? a.testo}</p>
+${a.minuti ? `<p class="riga-info"><span>${a.minuti} min di lettura</span></p>\n` : ''}</div>
+${a.foto ? `<a class="tavola-foto" href="${href}" tabindex="-1" aria-hidden="true">${immagine({ foto: { ...a.foto, alt: '' } }, true)}</a>\n` : ''}</article>
+${sotto}</div>`;
+};
+
 /* ---------- Testata, menu, piè di pagina: uguali ovunque ---------- */
 function cornice(file, html) {
   // L'icona era il nome intero, illeggibile nella scheda del browser: ora è il solo segno. E la barra del telefono ha il colore della testata.
@@ -148,9 +171,12 @@ function cornice(file, html) {
   const tagline = uno(html, /<span class="tagline">([\s\S]*?)<\/span>/) ?? '';
   const testata = `<header class="masthead">
 <div class="container">
+<div class="testata">
 <a class="marchio" href="/" title="Infissi Media — Home">${MARCHIO}<span>Infissi Media</span></a>
 ${casa ? payoff : `<p class="payoff">${tagline}</p>`}
-<div class="testata-utili"><span class="date"></span><span class="testata-link">${utili.map(link).join('')}</span></div>
+<div class="testata-link">${utili.map(link).join('')}</div>
+</div>
+<div class="quota"><span class="date"></span></div>
 </div>
 </header>
 <nav aria-label="Navigazione principale" class="mainnav">
@@ -186,78 +212,69 @@ function primaPagina(html) {
   const s = (a) => schede['index.html'].get(a.slug) ?? schede['news.html'].get(a.slug) ?? {};
   const usati = new Set();
   const prendi = (lista, n = 99) => { const r = lista.filter((a) => !usati.has(a.slug)).slice(0, n); r.forEach((a) => usati.add(a.slug)); return r; };
+  const conFoto = (a) => a.foto;
   const redazione = perData.filter((a) => !a.sponsor && a.sezione !== 'Classifiche');
-  const [apre] = prendi(redazione.filter((a) => a.foto), 1);
-  const freschi = prendi(redazione.filter((a) => a.foto), 4);
-  const notizie = prendi(redazione.filter((a) => !/Normativa|Mercato/.test(a.sezione)));
-  const norme = prendi(redazione.filter((a) => /Normativa/.test(a.sezione)));
-  const mercato = prendi(redazione);
+  const [apre] = prendi(redazione.filter(conFoto), 1);
+  const freschi = prendi(redazione.filter(conFoto), 4);
+  const deiProdotti = redazione.filter((a) => !/Normativa|Mercato/.test(a.sezione));
+  const [notizia] = prendi(deiProdotti.filter(conFoto), 1);
+  const seconde = prendi(deiProdotti.filter(conFoto), 2);
+  const brevi = prendi(deiProdotti, 6); // le precedenti sono tutte in news.html
+  const delleNorme = redazione.filter((a) => /Normativa/.test(a.sezione));
+  const ultimeNorme = prendi(delleNorme, 4);
+  const [norma] = prendi(delleNorme.filter(conFoto), 1);
+  const altreNorme = prendi(delleNorme, 5);
+  const delMercato = redazione.filter((a) => /Mercato/.test(a.sezione));
+  const [affare] = prendi(delMercato.filter(conFoto), 1);
+  const mercato = prendi(delMercato, 4);
   const aziende = prendi(perData.filter((a) => a.sponsor));
-  const top5 = prendi(perData.filter((a) => a.slug.startsWith('top-5-')));
-  const top10 = prendi(perData);
+  const cinque = perData.filter((a) => a.slug.startsWith('top-5-'));
+  const [primaTop5] = prendi(cinque.filter(conFoto), 1);
+  const top5 = prendi(cinque);
+  const vetrina = prendi(perData.filter((a) => a.slug.startsWith('top-10-') && a.foto?.alta), 5);
   const titoloBreve = (a) => s(a).titolo ?? a.titolo;
   const link = (a) => s(a).href ?? `/articoli/${a.slug}.html`;
   const voce = (a) => `<li>${riga(a)}<a href="${link(a)}">${titoloBreve(a)}</a></li>`;
-  const distinta = (lista) => `<table class="distinta"><thead><tr><th scope="col">Prodotto</th><th scope="col">Confronto</th><th scope="col">Lettura</th></tr></thead><tbody>${lista.map((a) => `<tr><th scope="row">${schede['classifiche.html'].get(a.slug)?.occhiello ?? a.argomento}</th><td><a href="${link(a)}">${titoloBreve(a)}</a></td><td>${a.minuti ? `${a.minuti} min` : ''}</td></tr>`).join('')}</tbody></table>`;
+  const prodotto = (a) => schede['classifiche.html'].get(a.slug)?.occhiello ?? a.argomento;
+  const distinta = (lista) => `<table class="distinta"><thead><tr><th scope="col">Prodotto</th><th scope="col">Confronto</th><th scope="col">Lettura</th></tr></thead><tbody>${lista.map((a) => `<tr><th scope="row">${prodotto(a)}</th><td><a href="${link(a)}">${titoloBreve(a)}</a></td><td>${a.minuti ? `${a.minuti} min` : ''}</td></tr>`).join('')}</tbody></table>`;
+  const vetrinetta = (a) => `<article class="card"><a class="card-foto" href="${link(a)}" tabindex="-1" aria-hidden="true">${immagine({ foto: { ...a.foto, alt: '' } })}</a><p class="riga-info"><span class="kicker">${prodotto(a)}</span></p><h3><a href="${link(a)}">${titoloBreve(a)}</a></h3></article>`;
   const newsletter = p.match(/<div class="widget newsletter">[\s\S]*?<\/form>\s*<\/div>/)?.[0].replace(' style="position:absolute;left:-9999px"', '') ?? '';
   const altro = (href, t) => `<a class="more" href="${href}">${t}</a>`;
   const strumenti = [...uno(p, /(<section aria-labelledby="sec-strumenti"[\s\S]*?<\/section>)/).matchAll(/<article class="card">([\s\S]*?)<\/article>/g)].map((m) => m[1].trim());
   const intro = uno(p, /<h2 id="sec-strumenti">[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
 
   const main = `<main class="container prima">
-<section class="tavola" aria-label="In primo piano">
-<article>
-<div class="tavola-foto">
-<div class="quota-v" aria-hidden="true"><span>${apre.data}</span></div>
-<a href="${link(apre)}" tabindex="-1" aria-hidden="true">${immagine({ foto: apre.foto }, true)}</a>
-<div class="quota-h"><span>${apre.argomento}</span></div>
-</div>
-<div class="tavola-testo">
-<h2><a href="${link(apre)}">${titoloBreve(apre)}</a></h2>
-<p class="excerpt">${s(apre).testo ?? apre.testo}</p>
-<p class="riga-info"><span class="solo-tel">${oraData(apre)}</span>${apre.minuti ? `<span>${apre.minuti} min di lettura</span>` : ''}</p>
-</div>
-</article>
-</section>
-<section class="freschi" aria-label="Appena pubblicati">
-<div class="fila-4">
-${freschi.map((a) => scheda(a, s(a), { classe: 'verticale' })).join('\n')}
-</div>
+<section aria-label="In primo piano">
+${apertura(apre, s(apre), { sotto: `<div class="ante">\n${freschi.map((a) => scheda(a, s(a), { classe: 'verticale', riassunto: false })).join('\n')}\n</div>\n` })}
 </section>
 ${annuncio(p, 'ad-leaderboard-top')}
-<div class="layout">
-<div class="layout-main">
 <section aria-labelledby="sec-news" class="section">
-${capo('sec-news', 'News dal Settore', articoliN(notizie.length), altro('news.html', 'Tutte le news →'))}
+${capo('sec-news', 'News dal Settore', '', altro('news.html', 'Tutte le news →'))}
+<div class="uno-e-due">
+${scheda(notizia, s(notizia), { classe: 'verticale forte' })}
+<div>
+${seconde.map((a) => scheda(a, s(a), { classe: 'verticale media', riassunto: false })).join('\n')}
+</div>
+</div>
+<div class="con-lato">
 <div class="elenco">
-${notizie.slice(0, 6).map((a) => scheda(a, s(a))).join('\n')}
+${brevi.map((a) => scheda(a, s(a), { riassunto: false })).join('\n')}
 </div>
-<ul class="titoli">
-${notizie.slice(6, 20).map(voce).join('\n')}
-</ul>
-</section>
-</div>
-<aside aria-label="Barra laterale" class="sidebar">
 ${annuncio(p, 'ad-sidebar-1')}
-${newsletter}
-${annuncio(p, 'ad-sidebar-2')}
-</aside>
 </div>
-<div class="due-colonne">
-<section aria-labelledby="sec-norme" class="section">
-${capo('sec-norme', 'Bonus e normativa', articoliN(norme.length), altro('bonus-normativa.html', 'Tutte le guide'))}
-<ul class="titoli">
-${norme.slice(0, 10).map(voce).join('\n')}
-</ul>
 </section>
-<section aria-labelledby="sec-mercato" class="section">
-${capo('sec-mercato', 'Mercato e fiere', articoliN(mercato.length), altro('mercato-fiere.html', 'Tutte le analisi'))}
+<section aria-labelledby="sec-norme" class="section fascia">
+${capo('sec-norme', 'Bonus e normativa', '', altro('bonus-normativa.html', 'Tutte le guide →'))}
+<div class="norme">
+${scheda(norma, s(norma), { classe: 'forte orizzontale' })}
 <ul class="titoli">
-${mercato.slice(0, 5).map(voce).join('\n')}
+${ultimeNorme.map(voce).join('\n')}
 </ul>
-${annuncio(p, 'ad-leaderboard-bottom')}
-</section>
 </div>
+<div class="fila-5">
+${altreNorme.map((a) => scheda(a, s(a), { classe: 'verticale', riassunto: false })).join('\n')}
+</div>
+</section>
 <section aria-labelledby="sec-strumenti" class="section">
 ${capo('sec-strumenti', 'I nostri strumenti')}
 <p class="intro">${intro}</p>
@@ -267,17 +284,34 @@ ${capo('sec-strumenti', 'I nostri strumenti')}
 </div>
 </section>
 ${annuncio(p, 'ad-infeed-1')}
-<div class="due-colonne">
+<section aria-labelledby="sec-top10" class="section">
+${capo('sec-top10', 'Le Top 10', '', altro('classifiche.html#top-10', 'Tutte le Top 10 →'))}
+<div class="vetrina">
+${vetrina.map(vetrinetta).join('\n')}
+</div>
+</section>
 <section aria-labelledby="sec-top5" class="section">
 ${capo('sec-top5', 'Guide, prodotti e aziende', '', altro('classifiche.html', 'Confronti e produttori →'))}
+<div class="confronti">
+${scheda(primaTop5, s(primaTop5), { classe: 'verticale forte' })}
 ${distinta(top5)}
-</section>
-<section aria-labelledby="sec-top10" class="section">
-${capo('sec-top10', 'Le Top 10', articoliN(top10.length), altro('classifiche.html#top-10', 'Tutte le Top 10 →'))}
-${distinta(top10)}
-</section>
+${annuncio(p, 'ad-sidebar-2')}
 </div>
-<section aria-labelledby="sec-aziende" class="section aziende">
+</section>
+<section aria-labelledby="sec-mercato" class="section">
+${capo('sec-mercato', 'Mercato e fiere', '', altro('mercato-fiere.html', 'Tutte le analisi →'))}
+<div class="mercato">
+<div class="elenco">
+${mercato.map((a) => scheda(a, s(a), { riassunto: false })).join('\n')}
+</div>
+${scheda(affare, s(affare), { classe: 'forte orizzontale' })}
+</div>
+</section>
+<div class="coda">
+${annuncio(p, 'ad-leaderboard-bottom')}
+${newsletter}
+</div>
+<section aria-labelledby="sec-aziende" class="section fascia aziende">
 ${capo('sec-aziende', 'Dalle aziende', 'Contenuti sponsorizzati')}
 <div class="fila-5">
 ${aziende.map((a) => scheda(a, s(a), { classe: 'verticale' })).join('\n')}
@@ -290,13 +324,33 @@ ${aziende.map((a) => scheda(a, s(a), { classe: 'verticale' })).join('\n')}
 }
 
 /* ---------- Sezioni ---------- */
-function elencoConAnnuncio(lista, s, ad, { primi = 5, apertura = false, foto = true } = {}) {
-  // Una foto sola in mezzo a schede di testo stona: sotto le due foto l'elenco è di solo testo.
-  const soloTesto = lista.filter((a) => a.foto).length < 2 ? ' solo-testo' : '';
-  const fila = lista.map((a, i) => scheda(a, s(a), { foto: foto && !soloTesto, classe: apertura && !soloTesto && i === 0 && a.foto ? 'apre' : '', subito: i === 0 }));
-
-  if (fila.length <= primi + 1) return `<div class="elenco${soloTesto}">\n${fila.join('\n')}\n</div>\n${ad}`;
-  return `<div class="elenco${soloTesto}">\n${fila.slice(0, primi).join('\n')}\n</div>\n${ad}\n<div class="elenco${soloTesto}">\n${fila.slice(primi).join('\n')}\n</div>`;
+// Tre livelli: l'apertura, i due pezzi larghi, le righe con miniatura.
+function elencoConAnnuncio(lista, s, ad, { primi = 6, apre = false } = {}) {
+  const resto = [...lista];
+  const testa = apre ? apertura(resto.shift(), {}, { h: 'h3' }) : '';
+  const coppia = apre && resto.length > 5 ? resto.splice(0, 2) : [];
+  const fila = resto.map((a) => scheda(a, s(a), { riassunto: !!a.foto }));
+  if (fila.length > primi && fila.length - primi < 2) primi -= 2; // mai una scheda sola dopo l'annuncio
+  const elenco = (l) => (l.length ? `<div class="elenco">\n${l.join('\n')}\n</div>` : '');
+  return `${testa}
+${coppia.length ? `<div class="coppia">\n${coppia.map((a) => scheda(a, s(a), { classe: 'verticale media' })).join('\n')}\n</div>` : ''}
+${elenco(fila.slice(0, primi))}\n${ad}\n${elenco(fila.slice(primi))}`;
+}
+// Classifiche: i produttori con un pezzo forte e due medi, le Top 10 in vetrina; gli altri in righe.
+function confronto(lista, s, ad, fondo) {
+  const righe = (l) => (l.length ? `<div class="elenco">\n${l.map((a) => scheda(a, s(a), { riassunto: !!a.foto })).join('\n')}\n</div>` : '');
+  const conFoto = lista.filter((a) => a.foto);
+  if (fondo) {
+    const vista = conFoto.filter((a) => a.foto.alta).slice(0, 5);
+    return `<div class="vetrina">\n${vista.map((a) => scheda(a, s(a), { classe: 'verticale', riassunto: false })).join('\n')}\n</div>\n<div class="con-lato">\n${righe(lista.filter((a) => !vista.includes(a)))}\n${fondo}\n</div>`;
+  }
+  const [forte, ...medi] = conFoto.slice(0, 3);
+  return `<div class="uno-e-due">
+${scheda(forte, s(forte), { classe: 'verticale forte' })}
+<div>${medi.map((a) => scheda(a, s(a), { classe: 'verticale media', riassunto: false })).join('\n')}</div>
+</div>
+${ad}
+${righe(lista.filter((a) => a !== forte && !medi.includes(a)))}`;
 }
 function testaSezione(html) {
   const briciole = uno(html, /(<nav\b[^>]*class="breadcrumb"[^>]*>[\s\S]*?<\/nav>|<nav\b[^>]*aria-label="Percorso di navigazione"[^>]*>[\s\S]*?<\/nav>)/);
@@ -321,7 +375,7 @@ function news(html) {
 ${testaSezione(p)}
 <section aria-labelledby="h-ultime" class="section" id="ultime">
 ${capo('h-ultime', 'Ultimi articoli dal magazine', articoliN(prima.length))}
-${elencoConAnnuncio(prima, s, annuncio(p, 'ad-cat-news'), { apertura: true, primi: 7 })}
+${elencoConAnnuncio(prima, s, annuncio(p, 'ad-cat-news'), { apre: true, primi: 6 })}
 </section>
 <section aria-labelledby="h-attualita" class="section" id="attualita">
 ${capo('h-attualita', 'Attualità e innovazione', articoliN(seconda.length))}
@@ -329,7 +383,7 @@ ${capo('h-attualita', 'Attualità e innovazione', articoliN(seconda.length))}
 ${seconda.map((a) => scheda(a, s(a))).toSpliced(1, 0, annuncio(p, 'ad-cat-news-bottom')).join('\n')}
 </div>
 </section>
-${aziende.length ? `<section aria-labelledby="h-aziende" class="section aziende">
+${aziende.length ? `<section aria-labelledby="h-aziende" class="section fascia aziende">
 ${capo('h-aziende', 'Dalle aziende', 'Contenuti sponsorizzati')}
 <div class="fila-5">
 ${aziende.map((a) => scheda(a, s(a), { classe: 'verticale' })).join('\n')}
@@ -357,7 +411,9 @@ function sezione(file, html) {
     if (!conSchede.includes(b)) {
       // L'annuncio di coda riempie la colonna accanto al testo, senza un cartellone a parte.
       const fondo = annuncio(p, basso);
-      fuori.push(b.includes('article-body') ? b.replace(/<\/section>$/, () => `${fondo}</section>`) : `<div class="due-colonne">${b}${fondo}</div>`);
+      const capitoli = [...b.matchAll(/<h3\b/g)];
+      const meta = capitoli[Math.floor(capitoli.length / 2)]?.index ?? b.lastIndexOf('</section>');
+      fuori.push(b.includes('article-body') ? `${b.slice(0, meta)}${fondo}${b.slice(meta)}` : file === 'classifiche.html' ? b.replace('class="', 'class="in-colonne ') : `<div class="due-colonne">${b}${fondo}</div>`);
       continue;
     }
     const prima = b === conSchede[0];
@@ -365,14 +421,61 @@ function sezione(file, html) {
     lista.forEach((a) => visti.add(a.slug));
     const testa = b.match(/^<section\b[^>]*>/)[0];
     const h2 = b.match(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/);
-    const tutto = elencoConAnnuncio(lista, s, prima ? ad : '', { primi: 4, apertura: file !== 'classifiche.html' });
+    const tutto = file === 'classifiche.html' ? confronto(lista, s, ad, prima ? '' : annuncio(p, basso)) : elencoConAnnuncio(lista, s, prima ? ad : '', { primi: 6, apre: prima });
     fuori.push(`${testa}\n${capo(h2[1], h2[2], articoliN(lista.length))}\n${tutto}\n</section>`);
   }
   return html.replace(/<main[\s\S]*<\/main>/, () => `<main class="container">\n${testaSezione(p)}\n${fuori.join('\n')}\n</main>`);
 }
 
 /* ---------- Articoli ---------- */
-const freschiPer = (slug, n = 6) => `<div class="widget appena"><h2>Appena pubblicati</h2><ul class="titoli">${perData.filter((a) => a.slug !== slug && !a.sponsor).slice(0, n).map((a) => `<li>${riga(a)}<a href="/articoli/${a.slug}.html">${(schede['index.html'].get(a.slug) ?? schede['news.html'].get(a.slug))?.titolo ?? a.titolo}</a></li>`).join('')}</ul></div>`;
+const titoloPer = (a) => (schede['index.html'].get(a.slug) ?? schede['news.html'].get(a.slug))?.titolo ?? a.titolo;
+function ultimi(slug, n = 5) {
+  const lista = perData.filter((a) => a.slug !== slug && !a.sponsor);
+  const primo = lista.find((a) => a.foto);
+  return [primo, ...lista.filter((a) => a !== primo)].slice(0, n);
+}
+function freschiPer(slug, n) {
+  const [primo, ...altri] = ultimi(slug, n);
+  return `<div class="widget appena"><h2>Appena pubblicati</h2>${scheda(primo, { titolo: titoloPer(primo) }, { classe: 'verticale', riassunto: false })}<ul class="titoli">${altri.map((a) => `<li>${riga(a)}<a href="/articoli/${a.slug}.html">${titoloPer(a)}</a></li>`).join('')}</ul></div>`;
+}
+
+// Gli articoli da leggere dopo: stesso argomento, poi stessa sezione, dal più recente. Mai uno già in pagina.
+function vicini(slug, n, altrove) {
+  const qui = articoli.get(slug);
+  const voto = (a) => (qui?.argomento && a.argomento === qui.argomento ? 2 : 0) + (a.sezione === qui?.sezione ? 1 : 0);
+  const inPagina = new Set([slug, ...ultimi(slug).map((a) => a.slug), ...altrove]);
+  return perData.filter((a) => !inPagina.has(a.slug) && !a.sponsor && a.foto).map((a, i) => [a, voto(a), i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]).slice(0, n).map((x) => x[0]);
+}
+
+// Sul telefono ogni riga della tabella diventa una scheda: ogni cella porta il nome della sua colonna.
+const tabelle = (html) => html.replace(/<table\b[\s\S]*?<\/table>/g, (t) => {
+  if (/(?:col|row)span=/.test(t)) return t;
+  const testa = t.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/)?.[0] ?? '';
+  const nomi = [...testa.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) => testo(m[1]).replace(/"/g, '&quot;'));
+  if (nomi.length < 2) return t;
+  let prima = true;
+  return t.replace(/<table\b/, '<table data-schede').replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, (r) => {
+    if (prima) { prima = false; return r; }
+    let i = -1;
+    return r.replace(/<(td|th)\b/g, (x) => { i += 1; return nomi[i] ? `${x} data-voce="${nomi[i]}"` : x; });
+  });
+});
+
+// A metà lettura il rimando a un altro articolo; ai tre quarti l'annuncio, lontano da quelli della colonna.
+function spezza(html, a) {
+  const ad = html.match(/<div\b[^>]*\bad-inarticle\b[^>]*>[\s\S]*?<\/a>\s*<\/div>/)?.[0] ?? '';
+  const da = html.search(/class="[^"]*\barticle-body\b/);
+  const fino = html.indexOf('<aside', html.indexOf('</article>', da) > 0 ? html.indexOf('</article>', da) : da);
+  const corpo = html.slice(da, fino < 0 ? undefined : fino);
+  const titoli = [...corpo.matchAll(/(?:<section\b[^>]*>\s*)?<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].filter((m) => !/^(?:Domande frequenti|Fonti|In sintesi|Punti chiave|Indice|In questa guida|Articoli correlati)/i.test(testo(m[1])));
+  if (titoli.length < 4) return html;
+  const meta = Math.ceil(titoli.length / 2);
+  const inserisci = (n, pezzo) => { const dove = da + titoli[n].index; html = `${html.slice(0, dove)}${pezzo}\n${html.slice(dove)}`; };
+  const tardi = Math.min(titoli.length - 1, Math.max(meta + 1, Math.ceil(titoli.length * 0.75)));
+  if (ad) inserisci(tardi, '<!--annuncio-->'); // dal fondo verso l'alto: le posizioni sopra restano valide
+  if (a) inserisci(meta, `<aside class="leggi" aria-label="Leggi anche"><p class="leggi-capo">Leggi anche</p>${scheda(a, { titolo: titoloPer(a) }, { classe: 'orizzontale' })}</aside>`);
+  return ad ? html.replace(ad, () => '').replace('<!--annuncio-->', () => ad) : html;
+}
 
 function articolo(slug, html) {
   // Lo stile scritto dentro la pagina dal vecchio modello lascia il posto al foglio comune.
@@ -396,20 +499,61 @@ function articolo(slug, html) {
 </div></article>`);
   }
 
-  // Firma, data e «preferiti su Google» stanno insieme, a destra del titolo.
+  // Firma, data e «preferiti su Google» stanno insieme, sotto il titolo.
   html = html.replace(/(<div class="article-meta">[\s\S]*?<\/div>)(\s*<\/header>)\s*(<div class="gpref-wrap">[\s\S]*?<\/div>)?/, (_, meta, fine, google = '') => `<div class="article-dati">${meta}${google}</div>${fine}`);
+
+  // Testa dell'articolo su fondo antracite: percorso, titolo, foto e indice.
+  const qui = articoli.get(slug);
+  const cava = (re) => { const m = html.match(re)?.[0] ?? ''; if (m) html = html.replace(m, () => ''); return m; };
+  const indice = cava(/<nav\b[^>]*class="[^"]*\btoc\b[^"]*"[^>]*>[\s\S]*?<\/nav>|<nav\b[^>]*class="article-toc"[^>]*>[\s\S]*?<\/nav>/);
+  let copertina = cava(/<figure\b[^>]*>\s*<img\b[^>]*article-cover[^>]*>(?:(?!<\/figure>)[\s\S])*<\/figure>/) || cava(/<img\b[^>]*article-cover[^>]*>/);
+  if (!copertina) {
+    copertina = html.match(/article-body"[^>]*>\s*(<figure\b[\s\S]*?<\/figure>)/)?.[1] ?? '';
+    if (copertina) html = html.replace(copertina, () => '');
+  }
+  let foto = '';
+  let coda = '';
+  if (copertina) {
+    if (conTitolo.has(slug)) {
+      // La copertina ha il titolo scritto dentro: in testa va la sola foto, la copertina resta in fondo, piccola.
+      foto = qui?.foto ? `<figure class="apertura-foto">${immagine(qui, true)}</figure>` : '';
+      const piccola = copertina.replace(/\sfetchpriority="high"/, ' loading="lazy"');
+      coda = piccola.startsWith('<figure') ? piccola.replace(/<figure\b[^>]*>/, '<figure class="copertina">') : `<figure class="copertina">${piccola}</figure>`;
+    } else foto = copertina.startsWith('<figure') ? copertina.replace(/<figure\b[^>]*>/, '<figure class="apertura-foto">') : `<figure class="apertura-foto">${copertina}</figure>`;
+  }
+  html = html.replace(/((?:<nav\b[^>]*class="breadcrumb"[^>]*>[\s\S]*?<\/nav>|<nav\b[^>]*aria-label="Percorso di navigazione"[^>]*>[\s\S]*?<\/nav>)\s*)?<header class="article-hero">([\s\S]*?)<\/header>/, (_, briciole = '', testa) => `<div class="apertura${foto ? '' : ' senza-foto'}">${briciole}<header class="article-hero">${testa}</header>${foto}${indice}</div>`);
+
+  html = tabelle(html);
+  const dopo = vicini(slug, 4, [...slugIn(html.slice(html.indexOf('</article>'))), ...[...(html.match(/class="related"[\s\S]*?<\/(?:nav|section)>/)?.[0] ?? '').matchAll(/href="(?:[^"]*\/)?([\w-]+)\.html"/g)].map((m) => m[1])]);
+  html = spezza(html, dopo.shift());
+  // I correlati scelti dalla redazione prendono la foto; dove non ci sono, li sceglie l'argomento.
+  let correlati = false;
+  html = html.replace(/(<(nav|section)\b[^>]*class="related"[^>]*>)([\s\S]*?)(<\/\2>)/, (_, apri, __, dentro, chiudi) => {
+    correlati = true;
+    return `${apri}${dentro.replace(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*<\/article>/g, (x) => {
+      const a = articoli.get(uno(x, /href="(?:[^"]*\/)?([\w-]+)\.html"/));
+      return a ? x.replace(/<article\b[^>]*>/, `<article class="card">${a.foto ? `<a class="card-foto" href="/articoli/${a.slug}.html" tabindex="-1" aria-hidden="true">${immagine({ foto: { ...a.foto, alt: '' } })}</a>` : ''}`) : x;
+    })}${chiudi}`;
+  });
+  // In coda: la copertina originale, poi tre articoli con la foto.
+  const seguito = correlati ? '' : `<section class="section continua" aria-label="Altri articoli"><div class="section-head"><h2>Continua a leggere</h2></div><div class="fila-3">${dopo.map((a) => scheda(a, { titolo: titoloPer(a) }, { classe: 'verticale media' })).join('\n')}</div></section>`;
+  if (coda) html = html.replace(/(<\/article>|<\/div>)(\s*<aside\b[^>]*class="sidebar")|(<\/article>|<\/div>)(\s*<aside\b[^>]*aria-label="Barra laterale" class="sidebar")/, (x, a, b, c, d) => `${coda}${a ?? c}${b ?? d}`);
 
   // In mezzo al testo la stessa inserzione in formato striscia, non un quadrato alto quanto lo schermo.
   html = html.replace(/(<div\b[^>]*ad-inarticle[^>]*>\s*<a\b[^>]*>\s*<img\b[^>]*)eic-(?:square|box)\.webp("[^>]*?) width="\d+" height="\d+"/g, `$1eic-strip.webp$2 width="1940" height="180"`);
 
   // «I più letti» non aveva dati di lettura: le stesse guide restano, col nome giusto, sotto gli ultimi pubblicati.
-  html = html.replace(/<div class="widget">\s*<h4>I più letti<\/h4>\s*<ol[^>]*>([\s\S]*?)<\/ol>\s*<\/div>/, (_, voci) => `${freschiPer(slug, 4)}\n<div class="widget consulta"><h2>Da consultare</h2><ul class="titoli">${voci}</ul></div>`);
+  html = html.replace(/<div class="widget">\s*<h4>I più letti<\/h4>\s*<ol[^>]*>([\s\S]*?)<\/ol>\s*<\/div>/, (_, voci) => `<div class="widget consulta"><h2>Da consultare</h2><ul class="titoli">${voci}</ul></div>`);
+  // Gli ultimi pubblicati chiudono la colonna e restano fermi durante la lettura: mai un annuncio che segue chi legge.
+  if (html.includes('widget consulta')) html = html.replace(/(ad-art-side-2"[\s\S]*?<\/a>\s*<\/div>)/, (x) => `${x}\n${freschiPer(slug)}`);
   // Un articolo con la colonna mai aperta (chiusura </aside> senza apertura).
   if (html.includes('article-layout') && !/<aside\b[^>]*sidebar/.test(html)) {
     html = html.replace(/<\/aside>\s*<\/div>(?=\s*<section class="container")/, () => `</article>\n<aside class="sidebar" aria-label="Barra laterale"><div class="sticky-box">${freschiPer(slug)}</div></aside></div>`);
   }
   // Riquadri di rimando in coda alla pagina, affiancati.
   html = html.replace(/((?:<section class="container" aria-label="(?:Nuovo approfondimento|Nuova guida pratica)">[\s\S]*?<\/section>\s*)+)(?=<\/main>)/, '<div class="rimandi">$1</div>');
+  // Prima dei rimandi, o in fondo alla pagina.
+  if (seguito) html = html.includes('<div class="rimandi">') ? html.replace('<div class="rimandi">', () => `${seguito}\n<div class="rimandi">`) : html.replace(/<\/main>/, () => `${seguito}\n</main>`);
   return html.replace(/<\/body>/, '<script defer src="/js/lettura.js"></script>\n</body>');
 }
 

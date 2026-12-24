@@ -1,8 +1,8 @@
-/* Infissi Media — indice dell'articolo: sul telefono si apre con un tocco,
-   sul computer segna il capitolo che si sta leggendo. Senza script resta l'elenco. */
+/* Infissi Media — indice dell'articolo: sul telefono si apre con un tocco.
+   Senza script resta l'elenco aperto. */
 (function () {
   'use strict';
-  var indice = document.querySelector('.article-body > .toc, .article-body > .article-toc');
+  var indice = document.querySelector('.apertura > .toc, .apertura > .article-toc');
   if (!indice) return;
   var titolo = indice.querySelector('.toc-title, h2, strong');
   var voci = [].slice.call(indice.querySelectorAll('a[href^="#"]'));
@@ -21,20 +21,4 @@
   }
   apri.addEventListener('click', function () { chiudi(!indice.classList.contains('chiuso')); });
   voci.forEach(function (v) { v.addEventListener('click', function () { chiudi(true); }); });
-
-  if (!('IntersectionObserver' in window)) return;
-  var perId = {};
-  voci.forEach(function (v) { perId[decodeURIComponent(v.hash.slice(1))] = v; });
-  var osserva = new IntersectionObserver(function (viste) {
-    viste.forEach(function (x) {
-      if (!x.isIntersecting) return;
-      voci.forEach(function (v) { v.classList.remove('qui'); v.removeAttribute('aria-current'); });
-      perId[x.target.id].classList.add('qui');
-      perId[x.target.id].setAttribute('aria-current', 'true');
-    });
-  }, { rootMargin: '0px 0px -72% 0px' });
-  Object.keys(perId).forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) osserva.observe(el);
-  });
 })();
