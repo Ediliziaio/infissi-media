@@ -14,7 +14,7 @@ Magazine editoriale statico su **serramenti, infissi ed edilizia** — ottimizza
 ## Sviluppo
 
 ```bash
-npm run dev        # server statico locale → http://localhost:7100/
+npm run dev        # build + server locale su dist/ → http://localhost:7100/
 npm run dev -- --port 8080   # porta personalizzata
 ```
 
@@ -30,6 +30,12 @@ Nessuna dipendenza: il dev server è un semplice `node server.js` (zero `node_mo
 | `inject_legal_and_brands.py` | footer, cookie banner, link ai siti dei brand |
 | `selfhost_fonts.py` | download font woff2 + fonts.css |
 | `ready_for_google.py` | ricerca, og:image, font locali |
+
+## Grafica: `scripts/impagina.mjs`
+
+Le pagine nella radice e in `articoli/` restano scritte come prima: chi aggiunge un articolo non cambia nulla. Alla fine della build `scripts/impagina.mjs` lavora solo sulle copie in `dist/` e mette testata, menu, prima pagina, sezioni, cornice degli articoli e piè di pagina; l'aspetto è in `css/style.css`. In prima pagina l'apertura è l'articolo redazionale più recente con una foto.
+
+Le copertine che hanno il titolo scritto dentro l'immagine non compaiono negli elenchi: sono in `editorial/copertine-con-titolo.json`, una riga per articolo. Un articolo nuovo ha la foto finché il suo nome non viene aggiunto lì.
 
 ## Form → CRM Edilizia in Cloud
 

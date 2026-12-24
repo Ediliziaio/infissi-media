@@ -18,7 +18,8 @@ function arg(name, fallback) {
 
 const PORT = parseInt(arg('port', '7100'), 10);
 const HOST = arg('host', '0.0.0.0');
-const ROOT = __dirname;
+// Le pagine finite sono in dist/: la cornice (testata, menu, prima pagina) la mette scripts/impagina.mjs.
+const ROOT = fs.existsSync(path.join(__dirname, 'dist', 'index.html')) ? path.join(__dirname, 'dist') : __dirname;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
