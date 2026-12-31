@@ -32,7 +32,7 @@ window.IM_INDEX = [
   "t": "Ecobonus 2027: il tetto unico di 96.000 euro e cosa cambia per chi vende gli infissi",
   "u": "articoli/ecobonus-2027-tetto-unico-96000-infissi.html",
   "c": "Bonus & Normativa",
-  "d": "Il disegno di legge di Bilancio 2027 mette infissi, cappotto e schermature in un tetto di spesa di 96.000 euro. Aliquote 50% e 36%: non è ancora legge.",
+  "d": "La legge di Bilancio 2027 conferma il tetto di spesa di 96.000 euro per infissi e altri lavori energetici, con aliquote 36% e 50% dal 1° gennaio.",
   "date": "11 Dicembre 2026"
  },
  {
